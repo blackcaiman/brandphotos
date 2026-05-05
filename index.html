@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brand Image Prompt Builder</title>
+
+  <!-- Fonts: Bricolage Grotesque (headings) + Montserrat (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#5d013a',
+            accent: '#bcffec',
+            ecru: '#ebe9e4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- React 18 + ReactDOM (UMD, works without a module bundler) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone (transforms JSX at runtime, no build step needed) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ── Base ────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', 'Aptos Display', sans-serif;
+      background-color: #ebe9e4;
+      color: #1a1a1a;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Bricolage Grotesque', sans-serif;
+    }
+
+    /* ── Layout ──────────────────────────────────────────── */
+    .app-wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    .main-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .form-column { flex: 1; min-width: 0; width: 100%; }
+
+    .preview-column { width: 100%; }
+
+    @media (min-width: 1024px) {
+      .main-layout { flex-direction: row; gap: 32px; }
+      .preview-column {
+        width: 420px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    /* ── Form sections ───────────────────────────────────── */
+    .stage-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+      border: 1px solid #e4dfd9;
+    }
+
+    .stage-label {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #5d013a;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-num {
+      background: #5d013a;
+      color: #bcffec;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .field-group { margin-bottom: 14px; }
+    .field-group:last-child { margin-bottom: 0; }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 5px;
+      letter-spacing: 0.01em;
+    }
+
+    .req-star { color: #c44; margin-left: 2px; }
+    .opt-badge { font-weight: 400; color: #aaa; font-size: 11px; margin-left: 4px; }
+
+    /* ── Form controls ───────────────────────────────────── */
+    select, input[type="text"] {
+      width: 100%;
+      border: 1px solid #d4cec8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: 'Montserrat', sans-serif;
+      color: #1a1a1a;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+
+    select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: #5d013a;
+      box-shadow: 0 0 0 3px rgba(93,1,58,0.1);
+    }
+
+    select:disabled {
+      background-color: #f5f4f2;
+      color: #aaa;
+      cursor: not-allowed;
+      border-color: #e4dfd9;
+    }
+
+    .custom-text-input {
+      margin-top: 6px;
+    }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #5d013a;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #7a0150; }
+    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+
+    .btn-outline {
+      background: transparent;
+      color: #5d013a;
+      border: 2px solid #5d013a;
+    }
+    .btn-outline:hover:not(:disabled) { background: rgba(93,1,58,0.06); }
+    .btn-outline:disabled { color: #aaa; border-color: #ccc; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: #666;
+      border: 1px solid #ccc;
+    }
+    .btn-ghost:hover { background: rgba(0,0,0,0.04); }
+
+    .btn-copied {
+      background: #bcffec !important;
+      color: #1a1a1a !important;
+      border-color: #bcffec !important;
+    }
+
+    /* ── Toggle ──────────────────────────────────────────── */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      background: #ccc;
+      border-radius: 11px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-track.on { background: #5d013a; }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .toggle-track.on .toggle-thumb { transform: translateX(18px); }
+
+    /* ── Add detail link ─────────────────────────────────── */
+    .add-detail-btn {
+      font-size: 12px;
+      color: #5d013a;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 0;
+    }
+    .add-detail-btn:hover { color: #7a0150; }
+
+    .remove-link {
+      font-size: 11px;
+      color: #aaa;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      margin-top: 4px;
+      display: block;
+      padding: 0;
+    }
+    .remove-link:hover { color: #888; }
+
+    /* ── Preview pane ────────────────────────────────────── */
+    .preview-header {
+      margin-bottom: 12px;
+    }
+
+    .preview-pane {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      background: #f5f7fa;
+      border: 1px solid #dde0e6;
+      border-radius: 8px;
+      padding: 18px 20px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #1a1a1a;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 200px;
+    }
+
+    @media (min-width: 1024px) {
+      .preview-pane { max-height: calc(100vh - 260px); }
+    }
+
+    @media (max-width: 1023px) {
+      .preview-pane { max-height: 480px; }
+    }
+
+    .preview-pane::-webkit-scrollbar { width: 5px; }
+    .preview-pane::-webkit-scrollbar-track { background: transparent; }
+    .preview-pane::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+    .ph { color: #bbb; font-style: italic; } /* placeholder text */
+
+    /* ── Validation ──────────────────────────────────────── */
+    .validation-msg {
+      font-size: 11.5px;
+      color: #b04040;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* ── Action buttons row ──────────────────────────────── */
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* ── Modal ───────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18);
+    }
+
+    .modal-box h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p { font-size: 13.5px; color: #555; margin-bottom: 22px; }
+
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* ── Loading / error states ──────────────────────────── */
+    .center-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .spin {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #5d013a;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 32px;
+      max-width: 480px;
+      width: 90%;
+      text-align: center;
+      border: 1px solid #f0ddd9;
+    }
+
+    .error-card h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      color: #5d013a;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .error-card p { font-size: 13.5px; color: #555; margin-bottom: 12px; }
+    .error-card code { background: #f5f4f2; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+
+    /* ── Hint text ───────────────────────────────────────── */
+    .hint { font-size: 11px; color: #999; margin-top: 4px; }
+
+    /* ── Header ──────────────────────────────────────────── */
+    .app-header {
+      padding: 24px 0 18px;
+      border-bottom: 2px solid #5d013a;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-header h1 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #5d013a;
+      margin-bottom: 2px;
+    }
+
+    .app-header p { font-size: 12.5px; color: #888; }
+
+    .version-badge {
+      background: #5d013a;
+      color: #bcffec;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ── Responsive tweaks ───────────────────────────────── */
+    @media (max-width: 640px) {
+      .app-wrapper { padding: 0 12px 32px; }
+      .stage-card { padding: 16px; }
+      .app-header h1 { font-size: 17px; }
+      .btn { font-size: 12px; padding: 9px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    /* ════════════════════════════════════════════════════════
+       UTILITY FUNCTIONS
+    ════════════════════════════════════════════════════════ */
+
+    /** Return customValue if select is '_custom', otherwise the select value itself. */
+    function eff(select, custom) {
+      return select === '_custom' ? (custom || '') : (select || '');
+    }
+
+    /**
+     * Shorten an action string for the Image Summary line.
+     * Removes mid-phrase location descriptors like "on a wall-mounted screen"
+     * when they appear before " with " so the phrase reads more naturally.
+     *
+     * Example: "Reviewing imaging on a wall-mounted screen with a patient"
+     *       →  "reviewing imaging with a patient"
+     */
+    function shortenAction(action) {
+      if (!action) return '';
+      return action
+        .replace(/ on a .+?(?= with )/i, '')
+        .replace(/ at a .+?(?= with )/i, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    /**
+     * Extract the bare role name by splitting at " in " and taking the first part.
+     * Example: "Physician in scrubs or a white coat" → "physician"
+     */
+    function roleBase(roleLabel) {
+      if (!roleLabel) return '';
+      return roleLabel.split(/ in /i)[0].toLowerCase().trim();
+    }
+
+    /**
+     * Build the auto-composed Image Summary sentence.
+     * Format: "A {visualForm} of {subjectPhrase} in {settingPhrase}, conveying {mood}."
+     */
+    function buildImageSummary(f, config) {
+      const assetObj = config.assetPurposes.find(a => a.id === f.assetPurposeId);
+      const visualForm = assetObj ? assetObj.visualForm : '[asset type]';
+
+      const activeRole   = eff(f.role,        f.roleCustom);
+      const activeAction = eff(f.action,       f.actionCustom);
+      const activeEnv    = eff(f.environment,  f.environmentCustom);
+      const activeMood   = eff(f.mood,         f.moodCustom);
+
+      const rb          = activeRole   ? roleBase(activeRole)       : '[role]';
+      const actionShort = activeAction ? shortenAction(activeAction) : '[action]';
+      const subjectPhrase = `a ${rb} ${actionShort}`;
+
+      // Lowercase the leading capital of the environment string (keep "a" / "an")
+      const settingPhrase = activeEnv
+        ? activeEnv.charAt(0).toLowerCase() + activeEnv.slice(1)
+        : '[environment]';
+
+      return `A ${visualForm} of ${subjectPhrase} in ${settingPhrase}, conveying ${activeMood || '[mood]'}.`;
+    }
+
+    /**
+     * Assemble the full master prompt.
+     * This function is the source of truth for prompt format — see spec §7.1.
+     * Placeholder text in [brackets] is colorized in the preview pane.
+     */
+    function buildFullPrompt(f, config) {
+      const assetObj   = config.assetPurposes.find(a => a.id === f.assetPurposeId);
+      const assetLabel = assetObj ? assetObj.label : '[asset purpose]';
+
+      const activeRole      = eff(f.role,         f.roleCustom);
+      const activeAction    = eff(f.action,        f.actionCustom);
+      const activeEnv       = eff(f.environment,   f.environmentCustom);
+      const activeMaterial  = eff(f.materialFocus, f.materialFocusCustom);
+      const activeMood      = eff(f.mood,          f.moodCustom);
+      const activeTimeOfDay = eff(f.timeOfDay,     f.timeOfDayCustom);
+      const activeLightDir  = eff(f.lightDirection,f.lightDirectionCustom);
+      const activeTextPlacement = eff(f.textPlacement, f.textPlacementCustom);
+
+      // Subject placement: look up label by ID, or use custom text
+      let placementLabel;
+      if (f.subjectPlacementId === '_custom') {
+        placementLabel = f.subjectPlacementCustom || '[custom placement]';
+      } else {
+        const pObj = config.subjectPlacements.find(p => p.id === f.subjectPlacementId);
+        placementLabel = pObj ? pObj.label : '[subject placement]';
+      }
+
+      const imageSummary = buildImageSummary(f, config);
+
+      // TEXT block
+      let textBlock;
+      if (!f.textInImage) {
+        textBlock = 'No text in the image.';
+      } else {
+        const copy      = f.exactText || '[exact text copy]';
+        const placement = activeTextPlacement || '[text placement]';
+        textBlock = `Include only this text, exactly once: "${copy}". Typography: clean modern sans-serif, high contrast, ${placement}.`;
+      }
+
+      // Build the prompt line by line
+      const lines = [
+        `Create a photorealistic image for ${assetLabel}.`,
+        '',
+        'IMAGE SUMMARY',
+        imageSummary,
+        '',
+        'BRAND PHOTOGRAPHY STYLE',
+        config.brandStyleCard,
+        '',
+        'SUBJECT',
+        `${activeRole || '[Select a role]'}${f.humanDetail ? ', ' + f.humanDetail : ''}.`,
+        `They are ${activeAction ? activeAction.toLowerCase() : '[select an action]'}.`,
+        `Gaze is ${f.gaze ? f.gaze.toLowerCase() : '[select gaze]'}.`,
+        '',
+        'COMPOSITION',
+        `${f.compositionCue || '[Select a composition cue]'}.`,
+        `${placementLabel}.`,
+        `Camera at ${f.cameraHeight ? f.cameraHeight.toLowerCase() : '[select camera height]'}.`,
+        '',
+        'SCENE',
+        `${activeEnv || '[Select an environment]'}.`,
+        ...(f.atmosphericDetail ? [`${f.atmosphericDetail}.`] : []),
+        `${activeTimeOfDay || '[Select time of day]'}.`,
+        '',
+        'LIGHTING',
+        `${activeLightDir || '[Select light direction]'}.`,
+        ...(activeMaterial ? [`${activeMaterial}.`] : []),
+        '',
+        'TEXT',
+        textBlock,
+        '',
+        'CONSTRAINTS',
+        `- ${config.lockedConstraints}`,
+        ...(f.shotConstraint ? [`- ${f.shotConstraint}`] : []),
+        '',
+        'OUTPUT',
+        `${f.aspectRatio || '[aspect ratio]'}.`,
+      ];
+
+      return lines.join('\n');
+    }
+
+    /**
+     * Assemble the day-to-day quick prompt (§7.2).
+     */
+    function buildQuickPrompt(f, config) {
+      const assetObj   = config.assetPurposes.find(a => a.id === f.assetPurposeId);
+      const assetLabel = assetObj ? assetObj.label : '[asset purpose]';
+
+      const activeMood      = eff(f.mood,          f.moodCustom);
+      const activeTextPlace = eff(f.textPlacement, f.textPlacementCustom);
+
+      let placementLabel;
+      if (f.subjectPlacementId === '_custom') {
+        placementLabel = f.subjectPlacementCustom || '[custom placement]';
+      } else {
+        const pObj = config.subjectPlacements.find(p => p.id === f.subjectPlacementId);
+        placementLabel = pObj ? pObj.label : '[subject placement]';
+      }
+
+      const imageSummary = buildImageSummary(f, config);
+
+      let textShort;
+      if (!f.textInImage) {
+        textShort = 'No text.';
+      } else {
+        textShort = `"${f.exactText || '[text]'}", ${activeTextPlace || '[placement]'}.`;
+      }
+
+      let constraintStr = config.lockedConstraints;
+      if (f.shotConstraint) constraintStr += ` ${f.shotConstraint}`;
+
+      return [
+        `Create a photorealistic image for ${assetLabel}.`,
+        '',
+        imageSummary,
+        '',
+        config.brandStyleCard,
+        '',
+        `Composition: ${f.aspectRatio || '[aspect ratio]'}, ${f.compositionCue || '[composition cue]'}, ${placementLabel}.`,
+        `Text: ${textShort}`,
+        `Constraints: ${constraintStr}`,
+      ].join('\n');
+    }
+
+    /**
+     * Convert the raw prompt text to HTML for the preview pane.
+     * Wraps [bracket placeholders] in a span with the .ph class for gray italic styling.
+     * Escapes HTML entities first to prevent XSS.
+     */
+    function toPreviewHTML(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>');
+    }
+
+    /* ════════════════════════════════════════════════════════
+       REUSABLE FORM COMPONENTS
+    ════════════════════════════════════════════════════════ */
+
+    /**
+     * A select dropdown with an optional "Custom (write your own)" entry.
+     * When custom is selected, reveals a text input below.
+     *
+     * props:
+     *   id, value, customValue
+     *   onChange(val)       — called with the select value (or '_custom')
+     *   onCustomChange(str) — called when custom text input changes
+     *   options             — array of strings or {id, label} objects
+     *   disabled, hasCustom, placeholder
+     */
+    function SelectField({ id, value, customValue, onChange, onCustomChange, options, disabled, hasCustom, placeholder }) {
+      return (
+        <div>
+          <select
+            id={id}
+            value={value || ''}
+            onChange={e => onChange(e.target.value)}
+            disabled={!!disabled}
+          >
+            <option value="">{placeholder || 'Select…'}</option>
+            {options.map((opt, i) => {
+              const v = typeof opt === 'string' ? opt : (opt.id || opt.label);
+              const l = typeof opt === 'string' ? opt : opt.label;
+              return <option key={i} value={v}>{l}</option>;
+            })}
+            {hasCustom && <option value="_custom">Custom (write your own)…</option>}
+          </select>
+          {value === '_custom' && (
+            <input
+              type="text"
+              className="custom-text-input"
+              value={customValue || ''}
+              onChange={e => onCustomChange(e.target.value)}
+              placeholder="Type your custom value…"
+            />
+          )}
+        </div>
+      );
+    }
+
+    /** Labeled field wrapper with required/optional badges. */
+    function Field({ label, id, required, optional, hint, children }) {
+      return (
+        <div className="field-group">
+          <label className="field-label" htmlFor={id}>
+            {label}
+            {required && <span className="req-star" aria-label="required">*</span>}
+            {optional && <span className="opt-badge">(optional)</span>}
+          </label>
+          {children}
+          {hint && <p className="hint">{hint}</p>}
+        </div>
+      );
+    }
+
+    /* ════════════════════════════════════════════════════════
+       MAIN APP COMPONENT
+    ════════════════════════════════════════════════════════ */
+
+    function App() {
+
+      /* ── Config loading ─────────────────────────────── */
+      const [config,      setConfig]      = useState(null);
+      const [configError, setConfigError] = useState(null);
+
+      useEffect(() => {
+        fetch('./config.json')
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status} — could not load config.json`);
+            return res.json();
+          })
+          .then(data => {
+            if (!Array.isArray(data.industries) || !Array.isArray(data.assetPurposes)) {
+              throw new Error('config.json is malformed — missing required arrays.');
+            }
+            setConfig(data);
+          })
+          .catch(err => setConfigError(err.message));
+      }, []);
+
+      /* ── Stage 1: Context ──────────────────────────── */
+      const [industry,           setIndustry]           = useState('');
+      const [assetPurposeId,     setAssetPurposeId]     = useState('');
+      const [aspectRatio,        setAspectRatio]        = useState('');
+      const [aspectManual,       setAspectManual]       = useState(false); // true if user overrode auto-fill
+
+      /* ── Stage 2: Subject ──────────────────────────── */
+      const [role,         setRole]         = useState('');
+      const [roleCustom,   setRoleCustom]   = useState('');
+      const [humanDetail,  setHumanDetail]  = useState('');
+      const [action,       setAction]       = useState('');
+      const [actionCustom, setActionCustom] = useState('');
+      const [gaze,         setGaze]         = useState('');
+
+      /* ── Stage 3: Scene ────────────────────────────── */
+      const [environment,       setEnvironment]       = useState('');
+      const [environmentCustom, setEnvironmentCustom] = useState('');
+      const [timeOfDay,         setTimeOfDay]         = useState('Afternoon window light'); // smart default
+      const [timeOfDayCustom,   setTimeOfDayCustom]   = useState('');
+      const [atmosphericDetail, setAtmosphericDetail] = useState('');
+      const [showAtmospheric,   setShowAtmospheric]   = useState(false);
+
+      /* ── Stage 4: Framing ──────────────────────────── */
+      const [compositionCue,         setCompositionCue]         = useState('');
+      const [subjectPlacementId,     setSubjectPlacementId]     = useState('');
+      const [subjectPlacementCustom, setSubjectPlacementCustom] = useState('');
+      const [placementManual,        setPlacementManual]        = useState(false); // true if user overrode suggestion
+      const [cameraHeight,           setCameraHeight]           = useState('Eye level, slightly below'); // smart default
+
+      /* ── Stage 5: Lighting ─────────────────────────── */
+      const [lightDirection,       setLightDirection]       = useState('');
+      const [lightDirectionCustom, setLightDirectionCustom] = useState('');
+      const [materialFocus,        setMaterialFocus]        = useState('');
+      const [materialFocusCustom,  setMaterialFocusCustom]  = useState('');
+      const [showMaterial,         setShowMaterial]         = useState(false);
+
+      /* ── Stage 6: Output ───────────────────────────── */
+      const [mood,               setMood]               = useState('calm expertise'); // smart default
+      const [moodCustom,         setMoodCustom]         = useState('');
+      const [textInImage,        setTextInImage]        = useState(false);
+      const [exactText,          setExactText]          = useState('');
+      const [textPlacement,      setTextPlacement]      = useState('');
+      const [textPlacementCustom,setTextPlacementCustom]= useState('');
+      const [shotConstraint,     setShotConstraint]     = useState('');
+
+      /* ── UI state ──────────────────────────────────── */
+      const [showReset,   setShowReset]   = useState(false);
+      const [copiedFull,  setCopiedFull]  = useState(false);
+      const [copiedQuick, setCopiedQuick] = useState(false);
+
+      /* ── Derived / filtered data ───────────────────── */
+      const industryData = config?.industries.find(i => i.id === industry);
+      const filteredRoles = industryData?.roles || [];
+      const selectedRoleObj = filteredRoles.find(r => r.label === role);
+
+      // When role is custom, show all actions from the industry as suggestions
+      const filteredActions = !role
+        ? []
+        : role === '_custom'
+          ? [...new Set(filteredRoles.flatMap(r => r.actions))]
+          : (selectedRoleObj?.actions || []);
+
+      const filteredEnvironments = industryData?.environments || [];
+
+      /* ── Field state bundle passed to prompt builders ─ */
+      const fields = {
+        assetPurposeId, aspectRatio,
+        role, roleCustom, humanDetail,
+        action, actionCustom, gaze,
+        compositionCue, subjectPlacementId, subjectPlacementCustom, cameraHeight,
+        environment, environmentCustom,
+        atmosphericDetail, timeOfDay, timeOfDayCustom,
+        lightDirection, lightDirectionCustom,
+        materialFocus, materialFocusCustom,
+        mood, moodCustom,
+        textInImage, exactText, textPlacement, textPlacementCustom,
+        shotConstraint,
+      };
+
+      /* ── Validation ────────────────────────────────── */
+      const effRole   = eff(role, roleCustom);
+      const effAction = eff(action, actionCustom);
+      const effEnv    = eff(environment, environmentCustom);
+      const isValid   = !!(industry && assetPurposeId && effRole && effAction && effEnv);
+
+      const missing = [];
+      if (!industry)       missing.push('Industry');
+      if (!assetPurposeId) missing.push('Asset Purpose');
+      if (!effRole)        missing.push('Role');
+      if (!effAction)      missing.push('Action');
+      if (!effEnv)         missing.push('Environment');
+
+      /* ── Prompt text ───────────────────────────────── */
+      const fullPrompt  = config ? buildFullPrompt(fields, config)  : '';
+      const quickPrompt = config ? buildQuickPrompt(fields, config) : '';
+
+      /* ── Handlers ──────────────────────────────────── */
+
+      // Industry change: reset all industry-dependent fields
+      function handleIndustry(val) {
+        setIndustry(val);
+        setRole(''); setRoleCustom('');
+        setAction(''); setActionCustom('');
+        setEnvironment(''); setEnvironmentCustom('');
+      }
+
+      // Asset Purpose change: auto-fill aspect ratio and suggest placement
+      function handleAssetPurpose(val) {
+        setAssetPurposeId(val);
+        if (val && config) {
+          const ap = config.assetPurposes.find(a => a.id === val);
+          if (ap) {
+            if (!aspectManual) {
+              setAspectRatio(ap.aspectRatio);
+              updatePlacementSuggestion(ap.aspectRatio);
+            }
+          }
+        }
+      }
+
+      // Aspect Ratio manual override
+      function handleAspectRatio(val) {
+        setAspectRatio(val);
+        setAspectManual(true);
+        updatePlacementSuggestion(val);
+      }
+
+      // Auto-suggest subject placement based on aspect ratio (only if not manually overridden)
+      function updatePlacementSuggestion(ar) {
+        if (!placementManual && config) {
+          const suggested = config.subjectPlacements.find(p => p.fitsAspect.includes(ar));
+          setSubjectPlacementId(suggested ? suggested.id : '');
+        }
+      }
+
+      // Role change: clear action
+      function handleRole(val) {
+        setRole(val);
+        setAction(''); setActionCustom('');
+        if (val !== '_custom') setRoleCustom('');
+      }
+
+      // Subject placement: mark as manually set so auto-suggest stops overriding
+      function handlePlacement(val) {
+        setSubjectPlacementId(val);
+        setPlacementManual(true);
+        if (val !== '_custom') setSubjectPlacementCustom('');
+      }
+
+      // Copy to clipboard with fallback
+      async function copyText(text, setCopied) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+
+      // Reset all fields to initial state
+      function handleReset() {
+        setIndustry(''); setAssetPurposeId(''); setAspectRatio(''); setAspectManual(false);
+        setRole(''); setRoleCustom(''); setHumanDetail('');
+        setAction(''); setActionCustom(''); setGaze('');
+        setEnvironment(''); setEnvironmentCustom('');
+        setTimeOfDay('Afternoon window light'); setTimeOfDayCustom('');
+        setAtmosphericDetail(''); setShowAtmospheric(false);
+        setCompositionCue(''); setSubjectPlacementId(''); setSubjectPlacementCustom(''); setPlacementManual(false);
+        setCameraHeight('Eye level, slightly below');
+        setLightDirection(''); setLightDirectionCustom('');
+        setMaterialFocus(''); setMaterialFocusCustom(''); setShowMaterial(false);
+        setMood('calm expertise'); setMoodCustom('');
+        setTextInImage(false); setExactText(''); setTextPlacement(''); setTextPlacementCustom('');
+        setShotConstraint('');
+        setShowReset(false);
+      }
+
+      /* ── Early render: loading / error ─────────────── */
+      if (configError) {
+        return (
+          <div className="center-screen">
+            <div className="error-card">
+              <div style={{fontSize:36,marginBottom:12}}>⚠️</div>
+              <h2>Configuration Error</h2>
+              <p>{configError}</p>
+              <p style={{fontSize:12,color:'#999'}}>
+                Make sure <code>config.json</code> is in the same folder as <code>index.html</code>
+                and is valid JSON. If running locally via the file system (file://), some browsers
+                block fetch() — try a simple local server (see README).
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      if (!config) {
+        return (
+          <div className="center-screen">
+            <div style={{textAlign:'center'}}>
+              <div className="spin"></div>
+              <p style={{color:'#888',fontSize:13}}>Loading configuration…</p>
+            </div>
+          </div>
+        );
+      }
+
+      /* ── Main render ───────────────────────────────── */
+      return (
+        <div className="app-wrapper">
+
+          {/* ══ Header ══════════════════════════════════════ */}
+          <header className="app-header">
+            <div>
+              <h1>Brand Image Prompt Builder</h1>
+              <p>Build on-brand ChatGPT Images 2.0 prompts with guided form input</p>
+            </div>
+            <span className="version-badge">v1</span>
+          </header>
+
+          {/* ══ Main two-column layout ═══════════════════════ */}
+          <div className="main-layout">
+
+            {/* ── Left column: Form stages ─────────────────── */}
+            <div className="form-column">
+
+              {/* ┌─────────────────────────────────────────────┐
+                  │ STAGE 1: CONTEXT                            │
+                  └─────────────────────────────────────────────┘ */}
+              <div className="stage-card">
+                <div className="stage-label">
+                  <span className="stage-num">1</span>
+                  Context
+                </div>
+
+                <Field label="Industry" id="f-industry" required>
+                  <select
+                    id="f-industry"
+                    value={industry}
+                    onChange={e => handleIndustry(e.target.value)}
+                  >
+                    <option value="">Select an industry…</option>
+                    {config.industries.map(ind => (
+                      <option key={ind.id} value={ind.id}>{ind.label}</option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Asset Purpose" id="f-asset" required
+                  hint="Sets the aspect ratio and image type automatically.">
+                  <select
+                    id="f-asset"
+                    value={assetPurposeId}
+                    onChange={e => handleAssetPurpose(e.target.value)}
+                  >
+                    <option value="">Select asset purpose…</option>
+                    {config.assetPurposes.map(ap => (
+                      <option key={ap.id} value={ap.id}>{ap.label}</option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field
+                  label="Aspect Ratio"
+                  id="f-aspect"
+                  hint={assetPurposeId && !aspectManual ? 'Auto-filled from asset purpose — select manually to override.' : null}
+                >
+                  <select
+                    id="f-aspect"
+                    value={aspectRatio}
+                    onChange={e => handleAspectRatio(e.target.value)}
+                  >
+                    <option value="">Select aspect ratio…</option>
+                    {config.aspectRatios.map(ar => (
+                      <option key={ar} value={ar}>{ar}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              {/* ┌─────────────────────────────────────────────┐
+                  │ STAGE 2: SUBJECT                            │
+                  └─────────────────────────────────────────────┘ */}
+              <div className="stage-card">
+                <div className="stage-label">
+                  <span className="stage-num">2</span>
+                  Subject
+                </div>
+
+                <Field label="Role" id="f-role" required>
+                  <SelectField
+                    id="f-role"
+                    value={role}
+                    customValue={roleCustom}
+                    onChange={handleRole}
+                    onCustomChange={setRoleCustom}
+                    options={filteredRoles.map(r => ({ id: r.label, label: r.label }))}
+                    disabled={!industry}
+                    hasCustom={true}
+                    placeholder={industry ? 'Select a role…' : 'Select an industry first'}
+                  />
+                </Field>
+
+                <Field label="Human Detail" id="f-detail" optional
+                  hint="Age range, demeanor, distinguishing characteristics.">
+                  <input
+                    type="text"
+                    id="f-detail"
+                    value={humanDetail}
+                    onChange={e => setHumanDetail(e.target.value)}
+                    placeholder="e.g., in her early 50s with a calm, attentive presence"
+                  />
+                </Field>
+
+                <Field label="Action" id="f-action" required>
+                  <SelectField
+                    id="f-action"
+                    value={action}
+                    customValue={actionCustom}
+                    onChange={val => { setAction(val); if (val !== '_custom') setActionCustom(''); }}
+                    onCustomChange={setActionCustom}
+                    options={(filteredActions).map(a => ({ id: a, label: a }))}
+                    disabled={!role}
+                    hasCustom={true}
+                    placeholder={role ? 'Select an action…' : 'Select a role first'}
+                  />
+                </Field>
+
+                <Field label="Gaze Direction" id="f-gaze">
+                  <select
+                    id="f-gaze"
+                    value={gaze}
+                    onChange={e => setGaze(e.target.value)}
+                  >
+                    <option value="">Select gaze direction…</option>
+                    {config.gazeOptions.map(g => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              {/* ┌─────────────────────────────────────────────┐
+                  │ STAGE 3: SCENE                              │
+                  └─────────────────────────────────────────────┘ */}
+              <div className="stage-card">
+                <div className="stage-label">
+                  <span className="stage-num">3</span>
+                  Scene
+                </div>
+
+                <Field label="Environment" id="f-env" required>
+                  <SelectField
+                    id="f-env"
+                    value={environment}
+                    customValue={environmentCustom}
+                    onChange={val => { setEnvironment(val); if (val !== '_custom') setEnvironmentCustom(''); }}
+                    onCustomChange={setEnvironmentCustom}
+                    options={(filteredEnvironments).map(e => ({ id: e, label: e }))}
+                    disabled={!industry}
+                    hasCustom={true}
+                    placeholder={industry ? 'Select an environment…' : 'Select an industry first'}
+                  />
+                </Field>
+
+                <Field label="Time of Day" id="f-tod"
+                  hint="Defaults to afternoon window light.">
+                  <SelectField
+                    id="f-tod"
+                    value={timeOfDay}
+                    customValue={timeOfDayCustom}
+                    onChange={val => { setTimeOfDay(val); if (val !== '_custom') setTimeOfDayCustom(''); }}
+                    onCustomChange={setTimeOfDayCustom}
+                    options={config.timesOfDay}
+                    hasCustom={true}
+                  />
+                </Field>
+
+                {/* Optional: Atmospheric Detail */}
+                {!showAtmospheric ? (
+                  <button className="add-detail-btn" onClick={() => setShowAtmospheric(true)}>
+                    + Add atmospheric detail (optional)
+                  </button>
+                ) : (
+                  <Field label="Atmospheric Detail" id="f-atmo" optional>
+                    <input
+                      type="text"
+                      id="f-atmo"
+                      value={atmosphericDetail}
+                      onChange={e => setAtmosphericDetail(e.target.value)}
+                      placeholder="e.g., subtle lens flare through a window, soft fog in the background"
+                    />
+                    <button className="remove-link" onClick={() => { setShowAtmospheric(false); setAtmosphericDetail(''); }}>
+                      Remove atmospheric detail
+                    </button>
+                  </Field>
+                )}
+              </div>
+
+              {/* ┌─────────────────────────────────────────────┐
+                  │ STAGE 4: FRAMING                            │
+                  └─────────────────────────────────────────────┘ */}
+              <div className="stage-card">
+                <div className="stage-label">
+                  <span className="stage-num">4</span>
+                  Framing
+                </div>
+
+                <Field label="Composition Cue" id="f-comp">
+                  <select
+                    id="f-comp"
+                    value={compositionCue}
+                    onChange={e => setCompositionCue(e.target.value)}
+                  >
+                    <option value="">Select a composition cue…</option>
+                    {config.compositionCues.map(c => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Subject Placement" id="f-place"
+                  hint={subjectPlacementId && !placementManual ? 'Suggested based on aspect ratio — select manually to override.' : null}>
+                  <SelectField
+                    id="f-place"
+                    value={subjectPlacementId}
+                    customValue={subjectPlacementCustom}
+                    onChange={handlePlacement}
+                    onCustomChange={setSubjectPlacementCustom}
+                    options={config.subjectPlacements}
+                    hasCustom={true}
+                    placeholder="Select subject placement…"
+                  />
+                </Field>
+
+                <Field label="Camera Height" id="f-cam"
+                  hint="Defaults to eye level, slightly below.">
+                  <select
+                    id="f-cam"
+                    value={cameraHeight}
+                    onChange={e => setCameraHeight(e.target.value)}
+                  >
+                    {config.cameraHeights.map(c => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              {/* ┌─────────────────────────────────────────────┐
+                  │ STAGE 5: LIGHTING                           │
+                  └─────────────────────────────────────────────┘ */}
+              <div className="stage-card">
+                <div className="stage-label">
+                  <span className="stage-num">5</span>
+                  Lighting
+                </div>
+
+                <Field label="Light Direction" id="f-light">
+                  <SelectField
+                    id="f-light"
+                    value={lightDirection}
+                    customValue={lightDirectionCustom}
+                    onChange={val => { setLightDirection(val); if (val !== '_custom') setLightDirectionCustom(''); }}
+                    onCustomChange={setLightDirectionCustom}
+                    options={config.lightDirections}
+                    hasCustom={true}
+                    placeholder="Select light direction…"
+                  />
+                </Field>
+
+                {/* Optional: Material Focus */}
+                {!showMaterial ? (
+                  <button className="add-detail-btn" onClick={() => setShowMaterial(true)}>
+                    + Add material focus (optional)
+                  </button>
+                ) : (
+                  <Field label="Material Focus" id="f-mat" optional>
+                    <SelectField
+                      id="f-mat"
+                      value={materialFocus}
+                      customValue={materialFocusCustom}
+                      onChange={val => { setMaterialFocus(val); if (val !== '_custom') setMaterialFocusCustom(''); }}
+                      onCustomChange={setMaterialFocusCustom}
+                      options={config.materialFocus}
+                      hasCustom={true}
+                      placeholder="Select material focus…"
+                    />
+                    <button className="remove-link" onClick={() => { setShowMaterial(false); setMaterialFocus(''); setMaterialFocusCustom(''); }}>
+                      Remove material focus
+                    </button>
+                  </Field>
+                )}
+              </div>
+
+              {/* ┌─────────────────────────────────────────────┐
+                  │ STAGE 6: OUTPUT                             │
+                  └─────────────────────────────────────────────┘ */}
+              <div className="stage-card">
+                <div className="stage-label">
+                  <span className="stage-num">6</span>
+                  Output
+                </div>
+
+                {/* Text in image toggle */}
+                <div className="field-group">
+                  <div
+                    className="toggle-wrap"
+                    onClick={() => setTextInImage(v => !v)}
+                    role="switch"
+                    aria-checked={textInImage}
+                    tabIndex={0}
+                    onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') setTextInImage(v => !v); }}
+                  >
+                    <div className={`toggle-track ${textInImage ? 'on' : ''}`}>
+                      <div className="toggle-thumb" />
+                    </div>
+                    <span style={{fontSize:13,fontWeight:500}}>Include text in image</span>
+                  </div>
+                </div>
+
+                {/* Conditional text fields */}
+                {textInImage && (
+                  <>
+                    <Field label="Exact Text Copy" id="f-copy">
+                      <input
+                        type="text"
+                        id="f-copy"
+                        value={exactText}
+                        onChange={e => setExactText(e.target.value)}
+                        placeholder="Enter the exact text to appear in the image"
+                      />
+                    </Field>
+                    <Field label="Text Placement" id="f-tplace">
+                      <SelectField
+                        id="f-tplace"
+                        value={textPlacement}
+                        customValue={textPlacementCustom}
+                        onChange={val => { setTextPlacement(val); if (val !== '_custom') setTextPlacementCustom(''); }}
+                        onCustomChange={setTextPlacementCustom}
+                        options={config.textPlacements}
+                        hasCustom={true}
+                        placeholder="Select text placement…"
+                      />
+                    </Field>
+                  </>
+                )}
+
+                <Field label="Mood" id="f-mood"
+                  hint="Defaults to calm expertise.">
+                  <SelectField
+                    id="f-mood"
+                    value={mood}
+                    customValue={moodCustom}
+                    onChange={val => { setMood(val); if (val !== '_custom') setMoodCustom(''); }}
+                    onCustomChange={setMoodCustom}
+                    options={config.moods}
+                    hasCustom={true}
+                  />
+                </Field>
+
+                <Field label="Shot-specific Constraint" id="f-constraint" optional
+                  hint="Appended after the locked constraints.">
+                  <input
+                    type="text"
+                    id="f-constraint"
+                    value={shotConstraint}
+                    onChange={e => setShotConstraint(e.target.value)}
+                    placeholder="e.g., No people in the background, subject only"
+                  />
+                </Field>
+              </div>
+
+            </div>{/* end form-column */}
+
+            {/* ── Right column: Live preview ────────────────── */}
+            <div className="preview-column">
+              <div className="preview-header">
+                <h2 style={{fontFamily:'Bricolage Grotesque',fontSize:15,fontWeight:700,color:'#5d013a',marginBottom:3}}>
+                  Live Preview
+                </h2>
+                <p style={{fontSize:11.5,color:'#aaa'}}>
+                  Updates as you fill in the form. <span style={{color:'#bbb',fontStyle:'italic'}}>Gray text = missing field.</span>
+                </p>
+              </div>
+
+              {/* Preview pane: renders full prompt with placeholders colorized */}
+              <div
+                className="preview-pane"
+                dangerouslySetInnerHTML={{ __html: toPreviewHTML(fullPrompt) }}
+              />
+
+              {/* Validation hint */}
+              {!isValid && missing.length > 0 && (
+                <p className="validation-msg">
+                  Required to copy: {missing.join(', ')}
+                </p>
+              )}
+
+              {/* Action buttons */}
+              <div className="action-row">
+                <button
+                  className={`btn btn-primary ${copiedFull ? 'btn-copied' : ''}`}
+                  onClick={() => copyText(fullPrompt, setCopiedFull)}
+                  disabled={!isValid}
+                  title={isValid ? 'Copy the full master prompt' : `Fill in: ${missing.join(', ')}`}
+                >
+                  {copiedFull ? '✓ Copied!' : 'Copy Full Prompt'}
+                </button>
+
+                <button
+                  className={`btn btn-outline ${copiedQuick ? 'btn-copied' : ''}`}
+                  onClick={() => copyText(quickPrompt, setCopiedQuick)}
+                  disabled={!isValid}
+                  title={isValid ? 'Copy the quick version' : `Fill in: ${missing.join(', ')}`}
+                >
+                  {copiedQuick ? '✓ Copied!' : 'Copy Quick Version'}
+                </button>
+
+                <button
+                  className="btn btn-ghost"
+                  onClick={() => setShowReset(true)}
+                  style={{marginLeft:'auto'}}
+                >
+                  Reset
+                </button>
+              </div>
+            </div>{/* end preview-column */}
+
+          </div>{/* end main-layout */}
+
+          {/* ══ Reset confirmation modal ══════════════════════ */}
+          {showReset && (
+            <div className="modal-overlay" onClick={() => setShowReset(false)}>
+              <div className="modal-box" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <h3 id="modal-title">Reset the form?</h3>
+                <p>This will clear all your selections. You cannot undo this.</p>
+                <div className="modal-btns">
+                  <button className="btn btn-ghost" onClick={() => setShowReset(false)}>Cancel</button>
+                  <button className="btn btn-primary" onClick={handleReset}>Yes, reset</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>/* end app-wrapper */
+      );
+    }
+
+    /* ── Mount ─────────────────────────────────────────────── */
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

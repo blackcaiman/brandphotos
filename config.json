@@ -1,0 +1,475 @@
+{
+  "industries": [
+    {
+      "id": "education_research",
+      "label": "Education and Research",
+      "roles": [
+        {
+          "label": "Professor in a smart-casual blazer or sweater",
+          "actions": [
+            "Annotating a printed paper at a desk",
+            "Walking a student through a problem at a whiteboard",
+            "Discussing findings during a one-on-one meeting",
+            "Listening during a small group conversation"
+          ]
+        },
+        {
+          "label": "Graduate student in casual professional layers",
+          "actions": [
+            "Reviewing data on a screen with a colleague",
+            "Annotating a printed paper at a desk",
+            "Adjusting an instrument with focused attention"
+          ]
+        },
+        {
+          "label": "Research scientist in a lab coat",
+          "actions": [
+            "Adjusting an instrument with focused attention",
+            "Reviewing data on a screen with a colleague",
+            "Demonstrating equipment in a lab setting"
+          ]
+        },
+        {
+          "label": "Lab technician in protective gear",
+          "actions": [
+            "Adjusting an instrument with focused attention",
+            "Demonstrating equipment in a lab setting",
+            "Reviewing data on a screen with a colleague"
+          ]
+        },
+        {
+          "label": "Faculty administrator in business casual",
+          "actions": [
+            "Discussing findings during a one-on-one meeting",
+            "Listening during a small group conversation",
+            "Reviewing data on a screen with a colleague"
+          ]
+        },
+        {
+          "label": "Librarian or archivist",
+          "actions": [
+            "Walking a student through a problem at a whiteboard",
+            "Annotating a printed paper at a desk",
+            "Listening during a small group conversation"
+          ]
+        }
+      ],
+      "environments": [
+        "A university classroom with natural daylight and warm wood",
+        "A research lab with stainless surfaces and warm overhead practicals",
+        "A library reading room with soft window light and visible texture",
+        "A faculty office with personal touches and natural light",
+        "A small lecture space with empty rows and afternoon light",
+        "A research workspace with multiple monitors and visible papers"
+      ]
+    },
+    {
+      "id": "energy_utilities",
+      "label": "Energy and Utilities",
+      "roles": [
+        {
+          "label": "Field engineer in safety vest and hard hat",
+          "actions": [
+            "Inspecting equipment with a tablet in hand",
+            "Reviewing schematics with a colleague at a control panel",
+            "Walking a site with a clipboard, pointing toward equipment",
+            "Recording observations in a logbook"
+          ]
+        },
+        {
+          "label": "Lineworker in workwear and protective gear",
+          "actions": [
+            "Inspecting equipment with a tablet in hand",
+            "Calibrating an instrument on site",
+            "Recording observations in a logbook"
+          ]
+        },
+        {
+          "label": "Control room operator in business casual",
+          "actions": [
+            "Discussing readings on a screen",
+            "Pointing out a feature on a wall-mounted diagram",
+            "Reviewing schematics with a colleague at a control panel"
+          ]
+        },
+        {
+          "label": "Environmental scientist in field gear",
+          "actions": [
+            "Recording observations in a logbook",
+            "Calibrating an instrument on site",
+            "Walking a site with a clipboard, pointing toward equipment"
+          ]
+        },
+        {
+          "label": "Plant operator in coveralls",
+          "actions": [
+            "Inspecting equipment with a tablet in hand",
+            "Calibrating an instrument on site",
+            "Reviewing schematics with a colleague at a control panel"
+          ]
+        },
+        {
+          "label": "Sustainability analyst in business attire",
+          "actions": [
+            "Discussing readings on a screen",
+            "Reviewing data on a screen with a colleague",
+            "Pointing out a feature on a wall-mounted diagram"
+          ]
+        }
+      ],
+      "environments": [
+        "A control room with multiple screens and warm practicals",
+        "A field site with overcast daylight and visible infrastructure",
+        "A substation interior with industrial materials and natural light",
+        "A wind farm or solar field with morning haze",
+        "A power plant interior with operational equipment in the background",
+        "A utility truck on-site with afternoon light"
+      ]
+    },
+    {
+      "id": "financial_services",
+      "label": "Financial Services",
+      "roles": [
+        {
+          "label": "Financial advisor in a tailored blazer",
+          "actions": [
+            "Walking through a portfolio chart with a client at a conference table",
+            "Listening as a client explains their goals",
+            "Annotating a printed projection with a pen",
+            "Discussing a plan over a tablet across a desk"
+          ]
+        },
+        {
+          "label": "Wealth manager in business attire",
+          "actions": [
+            "Walking through a portfolio chart with a client at a conference table",
+            "Listening as a client explains their goals",
+            "Discussing a plan over a tablet across a desk"
+          ]
+        },
+        {
+          "label": "Investment analyst in smart-casual professional dress",
+          "actions": [
+            "Reviewing market data on dual monitors with focused attention",
+            "Pointing to a specific number on a screen",
+            "Reviewing documents with a colleague side by side"
+          ]
+        },
+        {
+          "label": "Banker in a buttoned blazer or jacket",
+          "actions": [
+            "Walking through a portfolio chart with a client at a conference table",
+            "Listening as a client explains their goals",
+            "Discussing a plan over a tablet across a desk"
+          ]
+        },
+        {
+          "label": "Compliance officer in restrained business attire",
+          "actions": [
+            "Reviewing documents with a colleague side by side",
+            "Annotating a printed projection with a pen",
+            "Pointing to a specific number on a screen"
+          ]
+        },
+        {
+          "label": "Client relations specialist in soft professional layers",
+          "actions": [
+            "Listening as a client explains their goals",
+            "Walking through a portfolio chart with a client at a conference table",
+            "Discussing a plan over a tablet across a desk"
+          ]
+        }
+      ],
+      "environments": [
+        "A modern advisory office with glass partitions and warm wood accents",
+        "A client conference room with afternoon window light and neutral walls",
+        "An advisor's private office with personal touches and bookshelves",
+        "A bank lobby with architectural lines and natural daylight",
+        "An open analyst floor with monitors and soft secondary activity in the background"
+      ]
+    },
+    {
+      "id": "healthcare",
+      "label": "Healthcare",
+      "roles": [
+        {
+          "label": "Physician in scrubs or a white coat",
+          "actions": [
+            "Reviewing imaging on a wall-mounted screen with a patient",
+            "Listening attentively during a patient consultation",
+            "Discussing a care plan at a tablet across a desk",
+            "Walking a patient through paperwork or instructions"
+          ]
+        },
+        {
+          "label": "Nurse in scrubs with stethoscope or ID badge",
+          "actions": [
+            "Listening attentively during a patient consultation",
+            "Adjusting a piece of medical equipment with focused attention",
+            "Walking a patient through paperwork or instructions"
+          ]
+        },
+        {
+          "label": "Surgeon in surgical wear",
+          "actions": [
+            "Adjusting a piece of medical equipment with focused attention",
+            "Demonstrating a technique with a colleague",
+            "Reviewing imaging on a wall-mounted screen with a colleague"
+          ]
+        },
+        {
+          "label": "Healthcare administrator in business attire",
+          "actions": [
+            "Discussing a care plan at a tablet across a desk",
+            "Reviewing documents with a colleague side by side",
+            "Listening during a small group conversation"
+          ]
+        },
+        {
+          "label": "Medical technician in clinical wear",
+          "actions": [
+            "Adjusting a piece of medical equipment with focused attention",
+            "Reviewing imaging on a wall-mounted screen with a colleague",
+            "Demonstrating a technique with a colleague"
+          ]
+        },
+        {
+          "label": "Pharmacist in a lab coat",
+          "actions": [
+            "Walking a patient through paperwork or instructions",
+            "Listening attentively during a patient consultation",
+            "Discussing a care plan at a tablet across a desk"
+          ]
+        },
+        {
+          "label": "Therapist or counselor in soft professional dress",
+          "actions": [
+            "Listening attentively during a patient consultation",
+            "Walking a patient through paperwork or instructions"
+          ]
+        }
+      ],
+      "environments": [
+        "A clinical exam room with neutral walls and morning daylight",
+        "A hospital corridor with soft afternoon light through windows",
+        "An imaging suite with warm practicals and equipment in the background",
+        "A pharmacy with shelving and cool overhead light balanced by warm task lighting",
+        "A patient room with natural daylight and a comfortable, lived-in feel",
+        "A medical office reception with architectural lines and warm wood",
+        "A telehealth setup with a clean desk, screen, and natural window light"
+      ]
+    },
+    {
+      "id": "industrials_manufacturing",
+      "label": "Industrials and Manufacturing",
+      "roles": [
+        {
+          "label": "Plant manager in business casual with safety vest",
+          "actions": [
+            "Walking the floor with a clipboard, scanning operations",
+            "Discussing a schematic at a workstation",
+            "Reviewing quality specs with a tablet at the production line"
+          ]
+        },
+        {
+          "label": "Factory floor worker in workwear and protective gear",
+          "actions": [
+            "Calibrating a machine with focused attention",
+            "Inspecting a finished part with hands and tools visible",
+            "Logging measurements at the line"
+          ]
+        },
+        {
+          "label": "Quality control inspector with clipboard or tablet",
+          "actions": [
+            "Inspecting a finished part with hands and tools visible",
+            "Logging measurements at the line",
+            "Reviewing quality specs with a tablet at the production line"
+          ]
+        },
+        {
+          "label": "Manufacturing engineer in smart-casual safety wear",
+          "actions": [
+            "Discussing a schematic at a workstation",
+            "Demonstrating a process to a colleague",
+            "Calibrating a machine with focused attention"
+          ]
+        },
+        {
+          "label": "Machine operator in coveralls",
+          "actions": [
+            "Calibrating a machine with focused attention",
+            "Inspecting a finished part with hands and tools visible",
+            "Demonstrating a process to a colleague"
+          ]
+        },
+        {
+          "label": "Supply chain manager in business attire",
+          "actions": [
+            "Walking the floor with a clipboard, scanning operations",
+            "Discussing a schematic at a workstation",
+            "Reviewing quality specs with a tablet at the production line"
+          ]
+        }
+      ],
+      "environments": [
+        "A manufacturing floor with operational equipment and warm overhead light",
+        "A quality control lab with stainless surfaces and natural daylight",
+        "A warehouse with high ceilings and morning light through windows",
+        "An R&D space with materials samples and visible experimentation",
+        "A production line with secondary activity in the background",
+        "A plant office overlooking the floor through glass"
+      ]
+    },
+    {
+      "id": "public_sector",
+      "label": "Public Sector",
+      "roles": [
+        {
+          "label": "Government employee in business casual",
+          "actions": [
+            "Walking a community member through paperwork at a service desk",
+            "Reviewing notes during a small group meeting",
+            "Discussing a project with a colleague at a shared desk"
+          ]
+        },
+        {
+          "label": "Public health worker in scrubs or smart professional dress",
+          "actions": [
+            "Listening attentively during a one-on-one consultation",
+            "Walking a community member through paperwork at a service desk",
+            "Demonstrating a service to a member of the public"
+          ]
+        },
+        {
+          "label": "Social worker in soft professional layers",
+          "actions": [
+            "Listening attentively during a one-on-one consultation",
+            "Walking a community member through paperwork at a service desk"
+          ]
+        },
+        {
+          "label": "Urban planner in smart-casual wear",
+          "actions": [
+            "Reviewing a plan or map at a community meeting",
+            "Pointing out a feature on a printed map or projection",
+            "Discussing a project with a colleague at a shared desk"
+          ]
+        },
+        {
+          "label": "Policy analyst in business attire",
+          "actions": [
+            "Reviewing notes during a small group meeting",
+            "Discussing a project with a colleague at a shared desk",
+            "Pointing out a feature on a printed map or projection"
+          ]
+        },
+        {
+          "label": "Public safety officer in uniform",
+          "actions": [
+            "Walking a community member through paperwork at a service desk",
+            "Listening attentively during a one-on-one consultation",
+            "Demonstrating a service to a member of the public"
+          ]
+        },
+        {
+          "label": "Community organizer in everyday professional dress",
+          "actions": [
+            "Reviewing a plan or map at a community meeting",
+            "Listening attentively during a one-on-one consultation",
+            "Walking a community member through paperwork at a service desk"
+          ]
+        }
+      ],
+      "environments": [
+        "A government office with natural daylight and architectural lines",
+        "A community center meeting space with warm lighting and visible texture",
+        "A public health clinic exam room with neutral walls and afternoon light",
+        "An emergency operations center with multiple screens and warm practicals",
+        "A civic building interior with stone, glass, and morning light",
+        "A field office with everyday materials and natural daylight",
+        "A public meeting space with chairs arranged informally and soft window light"
+      ]
+    }
+  ],
+  "assetPurposes": [
+    {"id": "hero_16_9", "label": "16:9 website hero banner", "aspectRatio": "16:9 horizontal", "visualForm": "candid editorial photograph"},
+    {"id": "social_4_5", "label": "4:5 paid social ad", "aspectRatio": "4:5 vertical", "visualForm": "polished social image"},
+    {"id": "social_1_1", "label": "1:1 social post", "aspectRatio": "1:1 square", "visualForm": "polished social image"},
+    {"id": "story_9_16", "label": "9:16 vertical social or story", "aspectRatio": "9:16 vertical", "visualForm": "polished social image"},
+    {"id": "landing_secondary", "label": "Landing page secondary image", "aspectRatio": "3:2 horizontal", "visualForm": "candid editorial photograph"},
+    {"id": "email_header", "label": "Email header", "aspectRatio": "16:9 horizontal", "visualForm": "editorial photograph"},
+    {"id": "presentation_cover", "label": "Internal presentation cover", "aspectRatio": "16:9 horizontal", "visualForm": "professional editorial image"},
+    {"id": "editorial_article", "label": "Editorial article image", "aspectRatio": "3:2 horizontal", "visualForm": "editorial photograph"},
+    {"id": "blog_header", "label": "Blog header", "aspectRatio": "16:9 horizontal", "visualForm": "editorial photograph"}
+  ],
+  "aspectRatios": ["16:9 horizontal", "4:5 vertical", "1:1 square", "9:16 vertical", "21:9 ultrawide", "3:2 horizontal"],
+  "gazeOptions": [
+    "On a screen, tablet, or document",
+    "On another person mid-conversation",
+    "On their work or tool in hand",
+    "Slightly off-camera, in thought",
+    "Direct to camera (use sparingly, single-portrait shots only)"
+  ],
+  "compositionCues": [
+    "Through a soft foreground reflection of a glass wall",
+    "Over the shoulder of a secondary figure in soft blur",
+    "From a slight side angle, slightly below eye level",
+    "Cropped tightly on hands, tools, and partial faces",
+    "With a blurred plant, screen edge, or piece of furniture in the immediate foreground",
+    "Medium shot, eye-level",
+    "Wide environmental shot"
+  ],
+  "subjectPlacements": [
+    {"id": "left_two_thirds", "label": "Left two-thirds, negative space on right", "fitsAspect": ["16:9 horizontal", "21:9 ultrawide", "3:2 horizontal"]},
+    {"id": "right_two_thirds", "label": "Right two-thirds, negative space on left", "fitsAspect": ["16:9 horizontal", "21:9 ultrawide", "3:2 horizontal"]},
+    {"id": "lower_third", "label": "Lower third, negative space above", "fitsAspect": ["4:5 vertical", "9:16 vertical"]},
+    {"id": "centered_margin", "label": "Centered with margin", "fitsAspect": ["1:1 square"]},
+    {"id": "cropped_tight", "label": "Cropped tight, no headline space", "fitsAspect": ["16:9 horizontal", "4:5 vertical", "1:1 square", "9:16 vertical", "21:9 ultrawide", "3:2 horizontal"]}
+  ],
+  "cameraHeights": [
+    "Eye level, slightly below",
+    "Eye level, head-on",
+    "Slightly above",
+    "Object level (low) for technical work"
+  ],
+  "timesOfDay": [
+    "Morning daylight",
+    "Afternoon window light",
+    "Late afternoon golden tones",
+    "Overcast soft light",
+    "Evening practicals"
+  ],
+  "lightDirections": [
+    "From camera left",
+    "From camera right",
+    "Backlit (subject silhouetted, soft glow)",
+    "Overhead diffused",
+    "Mixed practicals and window"
+  ],
+  "materialFocus": [
+    "Skin and warm wood",
+    "Glass and reflections",
+    "Fabric and paper",
+    "Metal and equipment",
+    "Stone and concrete"
+  ],
+  "moods": [
+    "calm expertise",
+    "focused collaboration",
+    "quiet confidence",
+    "compassionate care",
+    "precision and craft",
+    "engaged service"
+  ],
+  "textPlacements": [
+    "Upper-left",
+    "Upper-right",
+    "Centered upper third",
+    "Lower-left",
+    "Lower-right",
+    "Centered lower third"
+  ],
+  "lockedConstraints": "No watermark, no fake logos, no unintended text.",
+  "brandStyleCard": "Use our brand photography style: warm documentary realism, natural window light with warm practicals, muted warm-neutral palette of creams and warm grays with subtle teal or burgundy accents, layered off-center composition, shallow depth of field with foreground blur or reflections, candid mid-action human moments, realistic skin tones with minimal retouching, participant-observer camera angle, premium editorial finish."
+}
